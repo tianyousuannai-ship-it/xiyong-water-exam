@@ -439,6 +439,7 @@
   <div class="top-actions">
     <button class="btn btn-sm" id="btn-home" onclick="goHome()">🏠 首页</button>
     <button class="btn btn-sm btn-primary" onclick="openNotes()">📖 考前速记</button>
+    <button class="btn btn-sm" onclick="forceRefresh()">🔄 刷新</button>
     <button class="btn btn-sm" onclick="toggleDark()">🌓 护眼/深色</button>
   </div>
 </div>
@@ -875,6 +876,10 @@ function updateTimerDisplay() {
   const m = Math.floor(session.secondsLeft / 60);
   const s = session.secondsLeft % 60;
   document.getElementById("exam-timer").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function forceRefresh() {
+  window.location.replace(window.location.pathname + "?v=" + Date.now());
 }
 
 function openNotes() {
