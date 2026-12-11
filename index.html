@@ -478,7 +478,7 @@
   }
   .aptitude-notes-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin-top: 10px;
   }
@@ -492,6 +492,52 @@
   }
   @media (max-width: 860px) {
     .aptitude-notes-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .figure-reasoning { grid-column: 1 / -1; }
+  .figure-examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .figure-example {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .figure-example h4 { margin: 0 0 5px; font-size: 15px; }
+  .figure-example p { margin: 0 0 8px; font-size: 14px; }
+  .figure-example figure { margin: 8px 0 0; }
+  .figure-example figure + figure { border-top: 1px dashed var(--border); padding-top: 8px; }
+  .figure-example figcaption { font-size: 13px; color: var(--text-muted); }
+  .figure-example svg {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    margin: 0 auto 4px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .figure-example svg text {
+    fill: currentColor;
+    stroke: none;
+    font-size: 15px;
+    font-weight: 650;
+    text-anchor: middle;
+  }
+  .figure-example .figure-dot { fill: currentColor; stroke: none; }
+  .figure-example .figure-start { fill: var(--err); stroke: none; }
+  .figure-example .figure-secondary { stroke: var(--primary); }
+  .figure-example .figure-axis { stroke: var(--err); stroke-dasharray: 5 4; }
+  .figure-example .figure-cell { fill: var(--primary-soft); }
+  @media (max-width: 640px) {
+    .figure-examples { grid-template-columns: minmax(0, 1fr); }
   }
 
   .note-highlight {
@@ -752,13 +798,78 @@
             <li><strong>容斥</strong>　总人数 = A 类人数 + B 类人数 − 同时满足人数 + 都不满足人数。</li>
           </ul>
         </section>
-        <section>
-          <h3>图形推理｜位置、样式、属性和数量</h3>
-          <ol>
-            <li><strong>元素相同 → 看位置</strong>　平移、旋转、翻转。</li>
-            <li><strong>元素相似 → 看样式</strong>　加减同异、黑白运算。</li>
-            <li><strong>元素不同 → 先属性，再数量</strong>　先辨对称、曲直、开闭，再数点、线、封闭区域或元素个数。</li>
-          </ol>
+        <section class="figure-reasoning">
+          <h3>图形推理｜看图找规律</h3>
+          <div class="figure-examples">
+            <article class="figure-example">
+              <h4>1. 位置规律</h4>
+              <p>长得一样，就看它挪到哪儿、转了多少。</p>
+              <figure>
+                <svg viewBox="0 0 264 66" role="img" aria-label="黑点在九宫格的中间一行，先在左格，再到中格，最后到右格。" xmlns="http://www.w3.org/2000/svg">
+                  <g transform="translate(8 9)"><rect width="48" height="48" rx="2"/><path d="M16 0v48M32 0v48M0 16h48M0 32h48"/><circle class="figure-dot" cx="8" cy="24" r="4"/></g><g transform="translate(108 9)"><rect width="48" height="48" rx="2"/><path d="M16 0v48M32 0v48M0 16h48M0 32h48"/><circle class="figure-dot" cx="24" cy="24" r="4"/></g><g transform="translate(208 9)"><rect width="48" height="48" rx="2"/><path d="M16 0v48M32 0v48M0 16h48M0 32h48"/><circle class="figure-dot" cx="40" cy="24" r="4"/></g><path d="M70 33h24m-5-5 5 5-5 5M170 33h24m-5-5 5 5-5 5"/>
+                </svg>
+                <figcaption>向右平移：黑点每次向右挪一格。</figcaption>
+              </figure>
+              <figure>
+                <svg viewBox="0 0 264 44" role="img" aria-label="箭头依次指向上、右、下、左。" xmlns="http://www.w3.org/2000/svg">
+                  <path transform="translate(24 22) rotate(0)" d="M0 12v-24m-7 7 7-7 7 7"/><path transform="translate(96 22) rotate(90)" d="M0 12v-24m-7 7 7-7 7 7"/><path transform="translate(168 22) rotate(180)" d="M0 12v-24m-7 7 7-7 7 7"/><path transform="translate(240 22) rotate(270)" d="M0 12v-24m-7 7 7-7 7 7"/><path class="figure-secondary" d="M51 22h18m-4-4 4 4-4 4M123 22h18m-4-4 4 4-4 4M195 22h18m-4-4 4 4-4 4"/>
+                </svg>
+                <figcaption>顺时针转圈：每次转 90°，上 → 右 → 下 → 左。</figcaption>
+              </figure>
+            </article>
+            <article class="figure-example">
+              <h4>2. 样式规律</h4>
+              <p>长得像，就把两幅图对齐，看看哪些线留下。</p>
+              <figure>
+                <svg viewBox="0 0 264 58" role="img" aria-label="十字加方框得到田字。" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M11 29h38M30 10v38"/><text x="79" y="35">+</text><rect x="111" y="10" width="38" height="38"/><text x="180" y="35">=</text><rect x="215" y="10" width="38" height="38"/><path class="figure-secondary" d="M215 29h38m-19-19v38"/>
+                </svg>
+                <figcaption>叠加：十和口的线都留下，就成了田。</figcaption>
+              </figure>
+              <figure>
+                <svg viewBox="0 0 264 58" role="img" aria-label="十字和横线对齐后，共用的横线去掉，只剩一条竖线。" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M30 10v38"/><path class="figure-secondary" d="M11 29h38M111 29h38"/><text x="79" y="34">对齐</text><path d="M169 29h22m-5-5 5 5-5 5M234 10v38"/>
+                </svg>
+                <figcaption>去同留异：两图都有横线，就删掉横线，只留竖线。</figcaption>
+              </figure>
+            </article>
+            <article class="figure-example">
+              <h4>3. 属性规律</h4>
+              <p>像对折纸一样看。左右两半能重合，中间那条折痕就是对称轴。</p>
+              <figure>
+                <svg viewBox="0 0 264 72" role="img" aria-label="等腰三角形和蝴蝶结关于各自中间的红色竖虚线对称。" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M62 12 31 58h62ZM162 13l80 46V13l-80 46Z"/><path class="figure-axis" d="M62 4v63M202 4v63"/>
+                </svg>
+                <figcaption>红色虚线是这里画出的对称轴。</figcaption>
+              </figure>
+            </article>
+            <article class="figure-example">
+              <h4>4. 数“白窟窿”</h4>
+              <p>只数被线围住的空白，外面的空白不算。</p>
+              <figure>
+                <svg viewBox="0 0 264 76" role="img" aria-label="圆里有一块淡色封闭区域，日字有两块，田字有四块。" xmlns="http://www.w3.org/2000/svg">
+                  <circle class="figure-cell" cx="38" cy="28" r="20"/><rect class="figure-cell" x="113" y="8" width="38" height="40"/><path d="M113 28h38"/><rect class="figure-cell" x="206" y="8" width="40" height="40"/><path d="M206 28h40m-20-20v40"/><text x="38" y="69">1 个</text><text x="132" y="69">2 个</text><text x="226" y="69">4 个</text>
+                </svg>
+                <figcaption>○ 围住 1 块，「日」围住 2 块，「田」围住 4 块。</figcaption>
+              </figure>
+            </article>
+            <article class="figure-example">
+              <h4>5. 数边数 / 一笔画</h4>
+              <p>数边就沿外轮廓走一圈。一笔画要做到笔不抬、线不重走。</p>
+              <figure>
+                <svg viewBox="0 0 264 76" role="img" aria-label="三角形有三条边，四边形有四条边，五边形有五条边。" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M38 9 14 48h48ZM111 9h42v39h-42ZM226 7l24 17-9 24h-30l-9-24Z"/><path class="figure-secondary" d="M74 28h19m-5-5 5 5-5 5M171 28h19m-5-5 5 5-5 5"/><text x="38" y="69">3 边</text><text x="132" y="69">4 边</text><text x="226" y="69">5 边</text>
+                </svg>
+                <figcaption>从三角形到五边形，每次多一条边。</figcaption>
+              </figure>
+              <figure>
+                <svg viewBox="0 0 264 102" role="img" aria-label="五角星笔顺：顶端 1，右下 2，左上 3，右上 4，左下 5，最后回到顶端 1。" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M132 19 156 83 96 41h72l-60 42Z"/><circle class="figure-start" cx="132" cy="19" r="3.5"/><text x="132" y="12">1</text><text x="165" y="94">2</text><text x="85" y="45">3</text><text x="179" y="45">4</text><text x="99" y="94">5</text>
+                </svg>
+                <figcaption>五角星：按 1 → 2 → 3 → 4 → 5 → 1 连，交叉处沿原来的线直走。</figcaption>
+              </figure>
+            </article>
+          </div>
         </section>
       </div>
     </details>
