@@ -392,6 +392,31 @@
     font-size: 14px;
   }
   .note-card li { margin-bottom: 6px; }
+  .aptitude-notes { margin-bottom: 14px; }
+  .aptitude-notes > summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 700;
+    padding: 6px 0;
+  }
+  .aptitude-notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .aptitude-notes-grid section {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 860px) {
+    .aptitude-notes-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
   .note-highlight {
     background: var(--primary-soft);
     border-left: 3px solid var(--primary);
@@ -598,6 +623,43 @@
         </div>
       </div>
     </div>
+    <details class="note-card aptitude-notes">
+      <summary>行测速查公式与图形规律</summary>
+      <div class="aptitude-notes-grid">
+        <section>
+          <h3>资料分析｜公式与百化分</h3>
+          <ul>
+            <li><strong>基期量</strong> = 现期量 / (1 + r)</li>
+            <li><strong>增长量</strong> = 现期量 − 基期量 = 现期量 × r / (1 + r)</li>
+            <li><strong>增长率 r</strong> = 增长量 / 基期量 = (现期量 − 基期量) / 基期量</li>
+            <li><strong>比重</strong> = 部分 / 总体</li>
+            <li><strong>两期比重差</strong>（现期 − 基期）= (A/B) × (a − b) / (1 + a)<br>A、B 为现期部分量、总体量，a、b 为各自增长率。a &gt; b 上升，a &lt; b 下降。</li>
+            <li><strong>百化分</strong><br>1/2 = 50%，1/3 ≈ 33.3%，1/4 = 25%，1/5 = 20%<br>1/6 ≈ 16.7%，1/7 ≈ 14.3%，1/8 = 12.5%，1/9 ≈ 11.1%<br>1/11 ≈ 9.1%，1/12 ≈ 8.3%，1/15 ≈ 6.7%</li>
+          </ul>
+        </section>
+        <section>
+          <h3>数量关系｜公式与口诀</h3>
+          <ul>
+            <li><strong>奇偶</strong>　同两数的和与差同奇偶，2x 必为偶（x 为整数）。</li>
+            <li><strong>整除</strong>　3、9 看各位数字之和，4、25 看末两位，5 看末位是否为 0 或 5。</li>
+            <li><strong>工程</strong>　工作总量 = 效率 × 时间，常设总量为各单独完工时间的最小公倍数。</li>
+            <li><strong>行程</strong>　路程 = 速度 × 时间；相遇路程和 = 速度和 × 时间；追及路程差 = 速度差 × 时间。</li>
+            <li><strong>利润</strong>　利润 = 售价 − 成本；利润率 = 利润 / 成本；打折后售价 = 原价 × 折扣。</li>
+            <li><strong>容斥</strong>　总人数 = A 类人数 + B 类人数 − 同时满足人数 + 都不满足人数。</li>
+          </ul>
+        </section>
+        <section>
+          <h3>图形推理｜4 步找规律</h3>
+          <ol>
+            <li><strong>元素相同 → 看位置</strong>　平移、旋转、翻转。</li>
+            <li><strong>元素相似 → 看样式</strong>　加减同异、黑白运算。</li>
+            <li><strong>元素不同 → 先属性，再数量</strong>　属性看轴对称、中心对称、对称轴数量与方向、曲直、开闭。数量看点、线、面（封闭区域）、元素种类与个数。一笔画看连通图的奇点数是否为 0 或 2。</li>
+            <li><strong>六面体重构 → 先找相对面</strong>　找“Z”字两端或同一直线上间隔一格的面。相对面不能同时可见，再用相邻面画边法验证。</li>
+          </ol>
+        </section>
+      </div>
+    </details>
+
     <div class="notes-grid">
       <div class="note-card">
         <h3>0. 7天紧凑备考节奏（每天约1.5~2小时）</h3>
