@@ -163,6 +163,53 @@
   .mod-name { font-weight: 600; font-size: 14px; }
   .mod-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
+  .daily-guide { margin-bottom: 18px; }
+  .daily-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .daily-steps li {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .daily-steps p {
+    margin: 4px 0 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .guide-actions, .module-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .module-tier + .module-tier { margin-top: 14px; }
+  .tier-heading {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  summary.tier-heading { cursor: pointer; }
+  .mod-item { display: block; cursor: default; min-width: 0; }
+  .module-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  #study-audio-box, #quick-reference { scroll-margin-top: 100px; }
+  @media (max-width: 640px) {
+    .daily-steps { grid-template-columns: minmax(0, 1fr); }
+  }
+
   .stats-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -516,6 +563,29 @@
 <div class="container">
   <!-- HOME / SETUP SCREEN -->
   <div id="view-home">
+    <section class="card daily-guide" aria-labelledby="daily-guide-title">
+      <h2 class="section-title" id="daily-guide-title">今日通关 3 步走</h2>
+      <ol class="daily-steps">
+        <li>
+          <strong>1. 先背重点（10分钟）</strong>
+          <p>过公式、口诀和高频考点。</p>
+          <div class="guide-actions">
+            <button class="btn btn-sm" onclick="openNotes('quick-reference')">考前速记</button>
+            <button class="btn btn-sm" onclick="openNotes('study-audio-box')">随身听音频</button>
+          </div>
+        </li>
+        <li>
+          <strong>2. 核心速刷（30题）</strong>
+          <p>第一梯队 20 题、第二梯队 10 题，优先刷未做题。</p>
+          <button class="btn btn-sm btn-primary" onclick="startCoreDrill()">开始核心速刷</button>
+        </li>
+        <li>
+          <strong>3. 错题清零（10分钟）</strong>
+          <p>还有 <strong id="daily-wrong-count">0</strong> 道错题待消灭。</p>
+          <button class="btn btn-sm" onclick="startSpecial('wrong')">重做错题</button>
+        </li>
+      </ol>
+    </section>
     <div class="stats-row">
       <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">题库总题数</div></div>
       <div class="stat-box"><div class="stat-num" id="st-done">0</div><div class="stat-lbl">已刷题数</div></div>
@@ -532,7 +602,7 @@
             <button class="btn btn-sm" onclick="selectAllModules(false)">清空</button>
           </div>
         </div>
-        <div class="module-list" id="module-list"></div>
+        <div id="module-list"></div>
 
         <div class="filter-bar">
           <label>题型筛选：
@@ -595,7 +665,7 @@
       <h2 style="margin:0; font-size:18px; color:var(--primary);">📖 考前必背速记（手机精简全版）</h2>
       <button class="btn btn-primary btn-sm" onclick="goHome()">⬅ 返回刷题首页</button>
     </div>
-    <div class="audio-box">
+    <div class="audio-box" id="study-audio-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <strong style="font-size:15px; color:var(--primary);">🎧 开车随身听（支持后台/锁屏连播）</strong>
         <span id="audio-now" style="font-size:12px; color:var(--text-muted);">当前：① 企业文化秒选口诀</span>
@@ -623,7 +693,7 @@
         </div>
       </div>
     </div>
-    <details class="note-card aptitude-notes">
+    <details class="note-card aptitude-notes" id="quick-reference">
       <summary>行测速查公式与图形规律</summary>
       <div class="aptitude-notes-grid">
         <section>
@@ -863,7 +933,7 @@ function toggleDark() {
 
 // Runtime session
 let session = {
-  mode: "practice", // practice | memorize | exam | review
+  mode: "practice", // practice | core | memorize | exam | review
   list: [],
   idx: 0,
   answers: {},      // qid -> userAns string (e.g. "A", "BC", "对")
@@ -873,33 +943,77 @@ let session = {
   secondsTotal: 0
 };
 
+const MODULE_TIERS = [
+  {
+    title: "第一梯队 · 必考核心",
+    modules: ["时政与重庆水务常识", "污水处理与法规", "安全生产"]
+  },
+  {
+    title: "第二梯队 · 拉分关键",
+    modules: ["管理基础", "行测基础练习"]
+  },
+  {
+    title: "第三梯队 · 扩展备选（时间不够可跳过）",
+    modules: ["给水处理与供水水质", "环境工程"],
+    optional: true
+  }
+];
+const questionsByModule = new Map(MODULE_TIERS.flatMap(tier => tier.modules).map(name => [name, []]));
+QUESTION_BANK.forEach(q => questionsByModule.get(q.module).push(q));
+const moduleProgress = new Map();
+
 function initHome() {
   document.getElementById("total-badge").textContent = `共 ${QUESTION_BANK.length} 题`;
   document.getElementById("st-total").textContent = QUESTION_BANK.length;
-  updateStats();
-
-  const modCounts = {};
-  QUESTION_BANK.forEach(q => {
-    modCounts[q.module] = (modCounts[q.module] || 0) + 1;
-  });
 
   const listEl = document.getElementById("module-list");
-  listEl.innerHTML = "";
-  Object.keys(modCounts).forEach(mod => {
-    const div = document.createElement("label");
-    div.className = "mod-item active";
-    div.innerHTML = `
-      <input type="checkbox" value="${mod}" checked onchange="this.parentElement.classList.toggle('active', this.checked)" />
-      <div>
-        <div class="mod-name">${mod}</div>
-        <div class="mod-meta">${modCounts[mod]} 道客观题</div>
-      </div>
-    `;
-    listEl.appendChild(div);
+  MODULE_TIERS.forEach(({ title, modules, optional }) => {
+    const group = document.createElement(optional ? "details" : "section");
+    group.className = "module-tier";
+    const heading = document.createElement(optional ? "summary" : "h3");
+    heading.className = "tier-heading";
+    heading.textContent = title;
+    const cards = document.createElement("div");
+    cards.className = "module-list";
+
+    modules.forEach(name => {
+      const card = document.createElement("div");
+      card.className = "mod-item";
+      card.classList.toggle("active", !optional);
+      card.innerHTML = `
+        <label class="module-choice">
+          <input type="checkbox" />
+          <span><span class="mod-name"></span><br><span class="mod-meta"></span></span>
+        </label>
+        <div class="module-actions">
+          <button class="btn btn-sm">顺序刷题</button>
+          <button class="btn btn-sm">随机抽20题速刷</button>
+        </div>`;
+      const checkbox = card.querySelector("input");
+      checkbox.value = name;
+      checkbox.checked = !optional;
+      checkbox.onchange = () => card.classList.toggle("active", checkbox.checked);
+      card.querySelector(".mod-name").textContent = name;
+      moduleProgress.set(name, card.querySelector(".mod-meta"));
+      const [order, random] = card.querySelectorAll("button");
+      order.onclick = () => startModule(name, false);
+      random.onclick = () => startModule(name, true);
+      cards.appendChild(card);
+    });
+
+    group.append(heading, cards);
+    listEl.appendChild(group);
   });
+  updateStats();
 }
 
 function updateStats() {
+  moduleProgress.forEach((label, name) => {
+    const questions = questionsByModule.get(name);
+    const done = questions.filter(q => Object.hasOwn(state.done, q.id)).length;
+    label.textContent = `已完成 ${done}/${questions.length}`;
+  });
+  document.getElementById("daily-wrong-count").textContent = state.wrong.length;
   const doneCount = Object.keys(state.done).length;
   document.getElementById("st-done").textContent = doneCount;
   document.getElementById("st-wrong").textContent = state.wrong.length;
@@ -911,7 +1025,7 @@ function updateStats() {
 function selectAllModules(flag) {
   document.querySelectorAll("#module-list input[type=checkbox]").forEach(cb => {
     cb.checked = flag;
-    cb.parentElement.classList.toggle("active", flag);
+    cb.closest(".mod-item").classList.toggle("active", flag);
   });
 }
 
@@ -926,6 +1040,25 @@ function shuffleArr(arr) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+function startModule(name, random) {
+  const pool = questionsByModule.get(name);
+  launchSession("practice", random ? shuffleArr(pool).slice(0, 20) : pool, 0);
+}
+
+function startCoreDrill() {
+  const [first, second] = MODULE_TIERS.slice(0, 2).map(tier => shuffleArr(tier.modules
+    .flatMap(name => questionsByModule.get(name))
+    .filter(q => !Object.hasOwn(state.done, q.id))));
+  const firstCount = Math.min(first.length, Math.max(20, 30 - second.length));
+  const secondCount = Math.min(second.length, 30 - firstCount);
+  const pool = shuffleArr([...first.slice(0, firstCount), ...second.slice(0, secondCount)]);
+  if (!pool.length) {
+    alert("第一、第二梯队的未做题已刷完，可重做错题或按模块复习。");
+    return;
+  }
+  launchSession("core", pool, 0);
 }
 
 function startQuiz(mode) {
@@ -981,7 +1114,7 @@ function launchSession(mode, pool, seconds) {
   document.getElementById("view-result").classList.add("hidden");
   document.getElementById("view-quiz").classList.remove("hidden");
 
-  const modeLabels = { practice: "练习模式", memorize: "背题模式", exam: "模拟考试", review: "考后解析" };
+  const modeLabels = { practice: "练习模式", core: "核心速刷", memorize: "背题模式", exam: "模拟考试", review: "考后解析" };
   document.getElementById("q-mode-badge").textContent = modeLabels[mode];
   document.getElementById("btn-finish-exam").classList.toggle("hidden", mode !== "exam");
   document.getElementById("auto-remove-wrap").classList.toggle("hidden", mode === "exam" || mode === "memorize");
@@ -1004,6 +1137,7 @@ function launchSession(mode, pool, seconds) {
   }
 
   renderQuestion();
+  window.scrollTo(0, 0);
 }
 
 function updateTimerDisplay() {
@@ -1076,13 +1210,14 @@ function forceRefresh() {
   window.location.replace(window.location.pathname + "?v=" + Date.now());
 }
 
-function openNotes() {
+function openNotes(target) {
   if (session.timerId) clearInterval(session.timerId);
   document.getElementById("view-home").classList.add("hidden");
   document.getElementById("view-quiz").classList.add("hidden");
   document.getElementById("view-result").classList.add("hidden");
   document.getElementById("view-notes").classList.remove("hidden");
-  window.scrollTo(0, 0);
+  if (target) document.getElementById(target).scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 
 function goHome() {
@@ -1135,7 +1270,7 @@ function renderQuestion() {
   });
 
   // Multi-select submit button
-  const showMultiBtn = q.type === "multi" && !isGraded && session.mode === "practice";
+  const showMultiBtn = q.type === "multi" && !isGraded && (session.mode === "practice" || session.mode === "core");
   document.getElementById("multi-submit-wrap").classList.toggle("hidden", !showMultiBtn);
 
   // Feedback
@@ -1166,7 +1301,7 @@ function normalizeAns(s) {
 function handleSelect(keyChar) {
   const q = session.list[session.idx];
   if (session.mode === "memorize" || session.mode === "review") return;
-  if (session.mode === "practice" && session.graded[q.id]) return;
+  if (session.graded[q.id]) return;
 
   if (q.type === "multi") {
     let cur = session.answers[q.id] || "";
@@ -1176,18 +1311,27 @@ function handleSelect(keyChar) {
     renderQuestion();
   } else {
     session.answers[q.id] = keyChar;
-    if (session.mode === "practice") {
-      gradeQuestion(q);
+    if (session.mode === "practice" || session.mode === "core") {
+      submitPracticeAnswer(q);
+    } else {
+      renderQuestion();
     }
-    renderQuestion();
   }
 }
 
 function submitMulti() {
   const q = session.list[session.idx];
   if (!session.answers[q.id]) { alert("请先选择至少一个选项！"); return; }
+  submitPracticeAnswer(q);
+}
+
+function submitPracticeAnswer(q) {
   gradeQuestion(q);
-  renderQuestion();
+  if (session.mode === "core" && session.list.every(item => session.graded[item.id])) {
+    finishExam();
+  } else {
+    renderQuestion();
+  }
 }
 
 function gradeQuestion(q) {
@@ -1249,15 +1393,17 @@ function renderSheet() {
 
 function finishExam() {
   if (session.timerId) clearInterval(session.timerId);
+  const isCore = session.mode === "core";
   let correct = 0;
   session.list.forEach(q => {
     const ans = session.answers[q.id] || "";
     const ok = normalizeAns(ans) === normalizeAns(q.answer);
     if (ok) correct++;
-    else if (!state.wrong.includes(q.id)) state.wrong.push(q.id);
+    if (isCore) return;
+    if (!ok && !state.wrong.includes(q.id)) state.wrong.push(q.id);
     state.done[q.id] = { userAns: ans, correct: ok };
   });
-  saveState();
+  if (!isCore) saveState();
 
   const total = session.list.length;
   const score = Math.round((correct / total) * 100);
@@ -1266,9 +1412,13 @@ function finishExam() {
 
   document.getElementById("view-quiz").classList.add("hidden");
   document.getElementById("view-result").classList.remove("hidden");
-  document.getElementById("res-score").textContent = `${score} 分`;
+  document.getElementById("res-title").textContent = isCore ? "核心速刷成绩" : "模拟考试成绩单";
+  document.getElementById("res-score").textContent = isCore ? `正确率 ${score}%` : `${score} 分`;
+  document.getElementById("res-time").parentElement.classList.toggle("hidden", isCore);
   document.getElementById("res-score").style.color = score >= 60 ? "var(--ok)" : "var(--err)";
   const banner = document.getElementById("res-pass-banner");
+  banner.hidden = isCore;
+  banner.style.display = isCore ? "none" : "inline-block";
   if (score >= 60) {
     banner.textContent = "🎉 恭喜通过 60 分及格线！";
     banner.style.background = "var(--ok-soft)";
@@ -1282,6 +1432,7 @@ function finishExam() {
   document.getElementById("res-correct").textContent = correct;
   document.getElementById("res-wrong").textContent = total - correct;
   document.getElementById("res-time").textContent = `${um}:${String(us).padStart(2, "0")}`;
+  if (isCore) window.scrollTo(0, 0);
 }
 
 function reviewExam(wrongOnly) {
@@ -1321,7 +1472,7 @@ document.addEventListener("keydown", e => {
   if (k === "F") { e.preventDefault(); toggleFav(); return; }
   if (e.key === "Enter") {
     e.preventDefault();
-    if (q.type === "multi" && session.mode === "practice" && !session.graded[q.id]) {
+    if (q.type === "multi" && (session.mode === "practice" || session.mode === "core") && !session.graded[q.id]) {
       submitMulti();
     } else {
       nextQ();
