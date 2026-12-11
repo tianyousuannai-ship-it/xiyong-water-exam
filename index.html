@@ -241,6 +241,7 @@
     cursor: pointer;
     transition: all 0.15s;
   }
+  .mixed-entry { width: 100%; margin-bottom: 18px; }
   .mode-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
   .mode-btn strong { display: block; font-size: 15px; margin-bottom: 2px; }
   .mode-btn span { font-size: 12px; color: var(--text-muted); }
@@ -407,6 +408,35 @@
     border-radius: 999px;
     background: var(--warn-soft);
     color: var(--warn);
+  }
+  .timer-pill.mixed-timer { background: var(--primary-soft); color: var(--primary); }
+  .recall-deck { margin-bottom: 14px; }
+  .recall-deck h2 { margin: 0; font-size: 16px; }
+  .recall-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .recall-grid article {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    scroll-margin-top: 95px;
+  }
+  .recall-grid summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+  .recall-grid details[open] summary { margin-bottom: 8px; }
+  .recall-grid a { font-size: 13px; color: var(--primary); }
+  .recall-grid li strong, .question-explanation mark {
+    background: var(--primary-soft);
+    color: var(--text);
+    font-weight: bold;
+    border-radius: 3px;
+  }
+  .question-explanation { margin-top: 8px; white-space: pre-wrap; }
+  @media (max-width: 640px) {
+    .recall-grid { grid-template-columns: minmax(0, 1fr); }
   }
   .hidden { display: none !important; }
 
@@ -586,9 +616,14 @@
         </li>
       </ol>
     </section>
+    <button class="mode-btn mixed-entry" onclick="startMixedQuiz()">
+      <strong>综合混考小测（25题·15分钟）</strong>
+      <span>时政水务 6 · 污水 7 · 安全 5 · 管理 3 · 入门行测 4。遇难先跳过，可回看补答。</span>
+    </button>
+
     <div class="stats-row">
       <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">题库总题数</div></div>
-      <div class="stat-box"><div class="stat-num" id="st-done">0</div><div class="stat-lbl">已刷题数</div></div>
+      <div class="stat-box"><div class="stat-num" id="st-done">0</div><div class="stat-lbl">当前题库已刷</div></div>
       <div class="stat-box"><div class="stat-num" id="st-wrong" style="color:var(--err)">0</div><div class="stat-lbl">错题本</div></div>
       <div class="stat-box"><div class="stat-num" id="st-fav" style="color:var(--warn)">0</div><div class="stat-lbl">收藏夹</div></div>
     </div>
@@ -703,8 +738,7 @@
             <li><strong>增长量</strong> = 现期量 − 基期量 = 现期量 × r / (1 + r)</li>
             <li><strong>增长率 r</strong> = 增长量 / 基期量 = (现期量 − 基期量) / 基期量</li>
             <li><strong>比重</strong> = 部分 / 总体</li>
-            <li><strong>两期比重差</strong>（现期 − 基期）= (A/B) × (a − b) / (1 + a)<br>A、B 为现期部分量、总体量，a、b 为各自增长率。a &gt; b 上升，a &lt; b 下降。</li>
-            <li><strong>百化分</strong><br>1/2 = 50%，1/3 ≈ 33.3%，1/4 = 25%，1/5 = 20%<br>1/6 ≈ 16.7%，1/7 ≈ 14.3%，1/8 = 12.5%，1/9 ≈ 11.1%<br>1/11 ≈ 9.1%，1/12 ≈ 8.3%，1/15 ≈ 6.7%</li>
+            <li><strong>百化分</strong><br>1/2 = 50%，1/3 ≈ 33.3%，1/4 = 25%，1/5 = 20%<br>1/6 ≈ 16.7%，1/7 ≈ 14.3%，1/8 = 12.5%，1/9 ≈ 11.1%，1/10 = 10%</li>
           </ul>
         </section>
         <section>
@@ -719,30 +753,130 @@
           </ul>
         </section>
         <section>
-          <h3>图形推理｜4 步找规律</h3>
+          <h3>图形推理｜位置、样式、属性和数量</h3>
           <ol>
             <li><strong>元素相同 → 看位置</strong>　平移、旋转、翻转。</li>
             <li><strong>元素相似 → 看样式</strong>　加减同异、黑白运算。</li>
-            <li><strong>元素不同 → 先属性，再数量</strong>　属性看轴对称、中心对称、对称轴数量与方向、曲直、开闭。数量看点、线、面（封闭区域）、元素种类与个数。一笔画看连通图的奇点数是否为 0 或 2。</li>
-            <li><strong>六面体重构 → 先找相对面</strong>　找“Z”字两端或同一直线上间隔一格的面。相对面不能同时可见，再用相邻面画边法验证。</li>
+            <li><strong>元素不同 → 先属性，再数量</strong>　先辨对称、曲直、开闭，再数点、线、封闭区域或元素个数。</li>
           </ol>
         </section>
       </div>
     </details>
+
+    <section class="note-card recall-deck" aria-labelledby="recall-title">
+      <div class="section-title">
+        <h2 id="recall-title">简答题翻卡抽背</h2>
+        <button class="btn btn-sm" onclick="drawRecallCard()">随机抽一题</button>
+      </div>
+      <div class="recall-grid" id="recall-grid">
+        <article>
+          <h3>污水厂的典型工艺流程是什么？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>预处理</strong>：格栅拦杂物，沉砂去砂砾。</li>
+              <li><strong>生化处理 → 二沉</strong>：降解有机物，按工艺脱氮除磷，再进行泥水分离。</li>
+              <li><strong>深度处理 → 消毒 → 达标排放</strong>；剩余污泥<strong>浓缩、脱水、合规处置</strong>。</li>
+            </ul>
+          </details>
+        </article>
+        <article>
+          <h3>怎样识别并处置污泥膨胀？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>沉降变差、SVI 升高、二沉池出水带泥</strong>。</li>
+              <li>结合镜检排查<strong>溶解氧、进水负荷、pH 和营养条件</strong>。</li>
+              <li><strong>按原因调整运行参数</strong>，复测沉降和出水指标。</li>
+            </ul>
+          </details>
+        </article>
+        <article>
+          <h3>污水厂突然停电，值班人员怎么应对？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>报告负责人、启动厂级预案</strong>，落实电气安全措施。</li>
+              <li>由授权人员按规程<strong>切换备用电源、保障关键设备</strong>，按预案协调进水与调蓄。</li>
+              <li>复电后<strong>分批恢复、巡检设备、加密监测并记录</strong>。</li>
+            </ul>
+          </details>
+        </article>
+        <article>
+          <h3>发现出水指标超标，如何处理？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>报告并取样复核</strong>，核查仪表和化验数据。</li>
+              <li>排查<strong>进水冲击、工艺参数、设备与加药</strong>，按预案控制超标外排。</li>
+              <li><strong>加密监测、按要求报告、记录处置</strong>，确认稳定达标后按程序恢复。</li>
+            </ul>
+          </details>
+        </article>
+        <article>
+          <h3>进入污水井等有限空间作业要守哪些红线？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>作业审批、安全交底、隔离与防护</strong>。</li>
+              <li><strong>先通风、再检测、后作业</strong>，专人全程监护，持续通风和检测。</li>
+              <li>异常立即<strong>撤离、报告，严禁盲目施救</strong>。</li>
+            </ul>
+            <a href="https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/gz11/202312/t20231208_471426.shtml" target="_blank" rel="noopener noreferrer">应急管理部规定</a>
+          </details>
+        </article>
+        <article>
+          <h3>怎样区分母、子公司的企业文化？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li>母公司<strong>重庆水务环境集团</strong>使命：<strong>净天地·润万物·惠民生</strong>。</li>
+              <li>子公司<strong>重庆水务集团</strong>备考口径：企业精神<strong>精诚如石、上善若水</strong>，宗旨<strong>建设生态文明、服务美好生活</strong>。</li>
+            </ul>
+          </details>
+        </article>
+        <article>
+          <h3>二十届五中全会审议通过了什么？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>2026 年 10 月 26 日至 29 日</strong>在北京举行。</li>
+              <li>通过《中共中央关于持之以恒推进<strong>全面从严治党</strong>若干重大问题的决定》。</li>
+              <li>记住<strong>自我革命、增强党性、从严治吏</strong>。</li>
+            </ul>
+            <a href="https://paper.people.com.cn/rmrb/pad/content/202610/30/content_30188462.html" target="_blank" rel="noopener noreferrer">全会公报</a>
+          </details>
+        </article>
+        <article>
+          <h3>“十五五”的时间、主题和根本动力是什么？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>2026—2030 年</strong>是基本实现社会主义现代化承前启后的关键时期。</li>
+              <li>主题是<strong>推动高质量发展</strong>，根本动力是<strong>改革创新</strong>。</li>
+              <li>联系水务岗位，可答<strong>稳定达标、管网提质、节水与再生水利用</strong>。</li>
+            </ul>
+            <a href="https://www.xinhuanet.com/politics/20260312/e983564b88bc4bf8adea7f8f218a64fe/c.html" target="_blank" rel="noopener noreferrer">全国人大关于规划纲要的决议</a>
+          </details>
+        </article>
+        <article>
+          <h3>A²/O 三段各有什么作用？</h3>
+          <details><summary>翻看采分点</summary>
+            <ul>
+              <li><strong>厌氧释磷</strong>，为后续吸磷创造条件。</li>
+              <li><strong>缺氧反硝化</strong>，将硝酸盐氮转化为氮气。</li>
+              <li><strong>好氧去有机物、硝化和吸磷</strong>，随剩余污泥排出部分磷。</li>
+            </ul>
+          </details>
+        </article>
+      </div>
+    </section>
 
     <div class="notes-grid">
       <div class="note-card">
         <h3>0. 7天紧凑备考节奏（每天约1.5~2小时）</h3>
         <div class="note-highlight">
           <strong>每天固定“三件套”：</strong><br>
-          1. <strong>网页刷题（1小时）</strong>：只刷【安全生产 190题】、【管理基础 160题】、【环境工程 94题】、【污水处理与法规 525题】（先开<strong>背题模式</strong>看一遍，再用<strong>练习模式</strong>刷错题）。<br>
-          &nbsp;&nbsp;&nbsp;<em>※ 减负提醒：【给水处理 160题】跳过不刷；【时政 954题】不用硬刷，睡前翻几十题即可。</em><br>
+          1. <strong>网页刷题（1小时）</strong>：只刷【安全生产 190题】、【管理基础 160题】、【污水处理与法规 525题】（先开<strong>背题模式</strong>看一遍，再用<strong>练习模式</strong>刷错题）。<br>
+          &nbsp;&nbsp;&nbsp;<em>※ 减负提醒：【给水处理】和【环境工程】有余力再看；时政水务用核心速刷分批复习。</em><br>
           2. <strong>行测逻辑（20分钟）</strong>：翻手机/电脑里的《逻辑推理题精选320道》，每天做 15~20 道基础题找手感。<br>
           3. <strong>睡前速记（10分钟）</strong>：看本页下方卡片，<strong>口头默念一遍“污水处理4步流程”</strong>，再扫一眼企业文化和五中全会/党建口诀。
         </div>
         <ul>
           <li><strong>第1–2天（快速打底）</strong>：刷完【安全生产 190题】+【管理基础 160题】，熟读本页企业文化、五中全会、党建与污水4步流程。</li>
-          <li><strong>第3–5天（3天过完专业）</strong>：每天用背题模式过 150~180 道【污水处理与法规】+【环境工程 94题】，有不懂的词随时查。</li>
+          <li><strong>第3–5天（3天过完专业）</strong>：每天用背题模式过 150~180 道【污水处理与法规】，有不懂的词随时查。</li>
           <li><strong>第6–7天（复盘冲刺）</strong>：首页点【一键重刷错题】清零错题本 + 做 2~3 套【模拟考试】（目标 75 分以上，稳过 60 分线）+ 考前扫一眼性格测试原则。</li>
           <li><em>※ 若7天后还没开考：每天只需花 30 分钟刷错题 + 练 15 道逻辑题 + 默述 1 遍污水流程即可，轻松保持手感。</em></li>
         </ul>
@@ -833,7 +967,7 @@
             <span class="badge badge-muted" id="q-src-badge"></span>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <span class="timer-pill hidden" id="exam-timer">45:00</span>
+            <span class="timer-pill hidden" id="exam-timer" role="timer" aria-label="剩余时间">45:00</span>
             <button class="btn btn-sm" id="btn-fav" onclick="toggleFav()">☆ 收藏</button>
             <span style="font-size:13px; font-weight:600;" id="q-progress">1 / 1</span>
           </div>
@@ -851,7 +985,7 @@
         <div class="q-footer">
           <div style="display:flex; gap:8px;">
             <button class="btn" onclick="prevQ()">⬅ 上一题</button>
-            <button class="btn btn-primary" onclick="nextQ()">下一题 ➡</button>
+            <button class="btn btn-primary" id="next-question" onclick="nextQ()">下一题 ➡</button>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <label style="font-size:12px; color:var(--text-muted);" id="auto-remove-wrap">
@@ -933,7 +1067,7 @@ function toggleDark() {
 
 // Runtime session
 let session = {
-  mode: "practice", // practice | core | memorize | exam | review
+  mode: "practice", // practice | core | memorize | exam | mixed | review
   list: [],
   idx: 0,
   answers: {},      // qid -> userAns string (e.g. "A", "BC", "对")
@@ -945,26 +1079,29 @@ let session = {
 
 const MODULE_TIERS = [
   {
-    title: "第一梯队 · 必考核心",
+    title: "第一梯队·必考核心",
     modules: ["时政与重庆水务常识", "污水处理与法规", "安全生产"]
   },
   {
-    title: "第二梯队 · 拉分关键",
+    title: "第二梯队·拉分关键",
     modules: ["管理基础", "行测基础练习"]
   },
   {
-    title: "第三梯队 · 扩展备选（时间不够可跳过）",
+    title: "第三梯队·扩展了解",
     modules: ["给水处理与供水水质", "环境工程"],
     optional: true
   }
 ];
+// Keep retired items available in existing wrong-answer and favorite lists.
+const retiredAptitudeIds = new Set([2084, 2090, 2091, 2112, 2121, 2126, 2143, 2149, 2153, 2158, 2162, 2164]);
+const activeQuestions = QUESTION_BANK.filter(q => !retiredAptitudeIds.has(q.id));
 const questionsByModule = new Map(MODULE_TIERS.flatMap(tier => tier.modules).map(name => [name, []]));
-QUESTION_BANK.forEach(q => questionsByModule.get(q.module).push(q));
+activeQuestions.forEach(q => questionsByModule.get(q.module).push(q));
 const moduleProgress = new Map();
 
 function initHome() {
-  document.getElementById("total-badge").textContent = `共 ${QUESTION_BANK.length} 题`;
-  document.getElementById("st-total").textContent = QUESTION_BANK.length;
+  document.getElementById("total-badge").textContent = `共 ${activeQuestions.length} 题`;
+  document.getElementById("st-total").textContent = activeQuestions.length;
 
   const listEl = document.getElementById("module-list");
   MODULE_TIERS.forEach(({ title, modules, optional }) => {
@@ -1014,7 +1151,7 @@ function updateStats() {
     label.textContent = `已完成 ${done}/${questions.length}`;
   });
   document.getElementById("daily-wrong-count").textContent = state.wrong.length;
-  const doneCount = Object.keys(state.done).length;
+  const doneCount = activeQuestions.filter(q => Object.hasOwn(state.done, q.id)).length;
   document.getElementById("st-done").textContent = doneCount;
   document.getElementById("st-wrong").textContent = state.wrong.length;
   document.getElementById("st-fav").textContent = state.fav.length;
@@ -1061,6 +1198,18 @@ function startCoreDrill() {
   launchSession("core", pool, 0);
 }
 
+function startMixedQuiz() {
+  const mix = [
+    ["时政与重庆水务常识", 6],
+    ["污水处理与法规", 7],
+    ["安全生产", 5],
+    ["管理基础", 3],
+    ["行测基础练习", 4]
+  ];
+  const pool = mix.flatMap(([name, count]) => shuffleArr(questionsByModule.get(name)).slice(0, count));
+  launchSession("mixed", shuffleArr(pool), 15 * 60);
+}
+
 function startQuiz(mode) {
   const mods = getSelectedModules();
   if (!mods.length) { alert("请至少选择一个刷题模块！"); return; }
@@ -1068,7 +1217,7 @@ function startQuiz(mode) {
   const fUndone = document.getElementById("filter-undone").checked;
   const doShuffle = document.getElementById("shuffle-order").checked;
 
-  let pool = QUESTION_BANK.filter(q => mods.includes(q.module));
+  let pool = activeQuestions.filter(q => mods.includes(q.module));
   if (fType !== "all") pool = pool.filter(q => q.type === fType);
   if (fUndone && mode !== "exam") pool = pool.filter(q => !state.done[q.id]);
 
@@ -1114,24 +1263,29 @@ function launchSession(mode, pool, seconds) {
   document.getElementById("view-result").classList.add("hidden");
   document.getElementById("view-quiz").classList.remove("hidden");
 
-  const modeLabels = { practice: "练习模式", core: "核心速刷", memorize: "背题模式", exam: "模拟考试", review: "考后解析" };
+  const modeLabels = { practice: "练习模式", core: "核心速刷", memorize: "背题模式", exam: "模拟考试", mixed: "综合混考小测", review: "考后解析" };
   document.getElementById("q-mode-badge").textContent = modeLabels[mode];
-  document.getElementById("btn-finish-exam").classList.toggle("hidden", mode !== "exam");
-  document.getElementById("auto-remove-wrap").classList.toggle("hidden", mode === "exam" || mode === "memorize");
+  const timed = mode === "exam" || mode === "mixed";
+  document.getElementById("btn-finish-exam").classList.toggle("hidden", !timed);
+  document.getElementById("auto-remove-wrap").classList.toggle("hidden", timed || mode === "memorize");
 
   const timerEl = document.getElementById("exam-timer");
-  if (mode === "exam") {
+  timerEl.classList.toggle("mixed-timer", mode === "mixed");
+  if (timed) {
+    const deadline = Date.now() + seconds * 1000;
     timerEl.classList.remove("hidden");
     updateTimerDisplay();
     session.timerId = setInterval(() => {
-      session.secondsLeft--;
+      session.secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       updateTimerDisplay();
-      if (session.secondsLeft <= 0) {
-        clearInterval(session.timerId);
-        alert("考试时间到，系统已自动交卷！");
+      if (session.secondsLeft === 0) {
+        if (mode === "exam") {
+          clearInterval(session.timerId);
+          alert("考试时间到，系统已自动交卷！");
+        }
         finishExam();
       }
-    }, 1000);
+    }, 250);
   } else {
     timerEl.classList.add("hidden");
   }
@@ -1220,6 +1374,19 @@ function openNotes(target) {
   else window.scrollTo(0, 0);
 }
 
+function drawRecallCard() {
+  const cards = Array.from(document.querySelectorAll("#recall-grid article"));
+  const current = document.querySelector("#recall-grid [data-drawn]");
+  const next = shuffleArr(cards.filter(card => card !== current))[0];
+  cards.forEach(card => {
+    card.removeAttribute("data-drawn");
+    card.querySelector("details").open = false;
+  });
+  next.dataset.drawn = "";
+  next.querySelector("summary").focus({ preventScroll: true });
+  next.scrollIntoView({ block: "start" });
+}
+
 function goHome() {
   if (session.timerId) clearInterval(session.timerId);
   document.getElementById("view-quiz").classList.add("hidden");
@@ -1269,6 +1436,11 @@ function renderQuestion() {
     optsEl.appendChild(div);
   });
 
+  const next = document.getElementById("next-question");
+  const canSkip = session.mode === "mixed" && session.idx < session.list.length - 1 && !userAns;
+  next.disabled = session.mode === "mixed" && session.idx === session.list.length - 1;
+  next.textContent = canSkip ? "跳过此题 ➡" : "下一题 ➡";
+
   // Multi-select submit button
   const showMultiBtn = q.type === "multi" && !isGraded && (session.mode === "practice" || session.mode === "core");
   document.getElementById("multi-submit-wrap").classList.toggle("hidden", !showMultiBtn);
@@ -1278,18 +1450,38 @@ function renderQuestion() {
   if (isGraded) {
     fbEl.classList.remove("hidden", "ok", "err");
     if (session.mode === "memorize") {
-      fbEl.innerHTML = `<strong>正确答案：${q.answer}</strong>` + (q.explanation ? `<div style="margin-top:6px;">💡 解析：${q.explanation}</div>` : "");
+      fbEl.innerHTML = `<strong>正确答案：${q.answer}</strong>`;
     } else {
       const ok = normalizeAns(userAns) === normalizeAns(q.answer);
       fbEl.classList.add(ok ? "ok" : "err");
-      fbEl.innerHTML = `<strong>${ok ? "✅ 回答正确！" : "❌ 回答错误！"}</strong> &nbsp; 你的选择：${userAns || "未选"} &nbsp;|&nbsp; 正确答案：<b>${q.answer}</b>` +
-        (q.explanation ? `<div style="margin-top:6px;">💡 解析：${q.explanation}</div>` : "");
+      fbEl.innerHTML = `<strong>${ok ? "✅ 回答正确！" : "❌ 回答错误！"}</strong> &nbsp; 你的选择：${userAns || "未选"} &nbsp;|&nbsp; 正确答案：<b>${q.answer}</b>`;
     }
+    if (q.explanation) fbEl.appendChild(buildExplanation(q.explanation));
   } else {
     fbEl.classList.add("hidden");
   }
 
   renderSheet();
+}
+
+const EXPLANATION_TERMS = /脱氮除磷|反硝化|硝化作用|活性污泥|污泥膨胀|污泥龄|溶解氧|生化需氧量|化学需氧量|泥水分离|厌氧|缺氧|好氧|曝气|沉降|回流|消毒|有限空间|先通风、再检测、后作业|应急预案|监护|隔离|风险辨识|高质量发展|全面从严治党|自我革命|核心竞争力|目标管理|计划职能|组织职能|激励|主要矛盾|转折|递进|主旨|中心句|定义要件|必要条件|充分条件|论点|论据|因果关系|增长率|基期量|现期量|比重|工作效率|百分比|BOD5|COD|SV30|SVI|MLSS|NH3-N/g;
+
+function buildExplanation(text) {
+  const block = document.createElement("div");
+  block.className = "question-explanation";
+  const label = document.createElement("strong");
+  label.textContent = "解析 · 考点 ";
+  block.append(label);
+  let cursor = 0;
+  for (const match of text.matchAll(EXPLANATION_TERMS)) {
+    block.append(text.slice(cursor, match.index));
+    const mark = document.createElement("mark");
+    mark.textContent = match[0];
+    block.append(mark);
+    cursor = match.index + match[0].length;
+  }
+  block.append(text.slice(cursor));
+  return block;
 }
 
 function normalizeAns(s) {
@@ -1394,12 +1586,15 @@ function renderSheet() {
 function finishExam() {
   if (session.timerId) clearInterval(session.timerId);
   const isCore = session.mode === "core";
+  const isMixed = session.mode === "mixed";
   let correct = 0;
+  let unanswered = 0;
   session.list.forEach(q => {
     const ans = session.answers[q.id] || "";
     const ok = normalizeAns(ans) === normalizeAns(q.answer);
     if (ok) correct++;
-    if (isCore) return;
+    if (!ans) unanswered++;
+    if (isCore || (isMixed && !ans)) return;
     if (!ok && !state.wrong.includes(q.id)) state.wrong.push(q.id);
     state.done[q.id] = { userAns: ans, correct: ok };
   });
@@ -1412,14 +1607,18 @@ function finishExam() {
 
   document.getElementById("view-quiz").classList.add("hidden");
   document.getElementById("view-result").classList.remove("hidden");
-  document.getElementById("res-title").textContent = isCore ? "核心速刷成绩" : "模拟考试成绩单";
-  document.getElementById("res-score").textContent = isCore ? `正确率 ${score}%` : `${score} 分`;
+  document.getElementById("res-title").textContent = isMixed ? "综合混考小测成绩" : isCore ? "核心速刷成绩" : "模拟考试成绩单";
+  document.getElementById("res-score").textContent = isCore || isMixed ? `正确率 ${score}%` : `${score} 分`;
   document.getElementById("res-time").parentElement.classList.toggle("hidden", isCore);
   document.getElementById("res-score").style.color = score >= 60 ? "var(--ok)" : "var(--err)";
   const banner = document.getElementById("res-pass-banner");
   banner.hidden = isCore;
   banner.style.display = isCore ? "none" : "inline-block";
-  if (score >= 60) {
+  if (isMixed) {
+    banner.textContent = `答错 ${total - correct - unanswered} 道 · 未答 ${unanswered} 道`;
+    banner.style.background = "var(--primary-soft)";
+    banner.style.color = "var(--text)";
+  } else if (score >= 60) {
     banner.textContent = "🎉 恭喜通过 60 分及格线！";
     banner.style.background = "var(--ok-soft)";
     banner.style.color = "var(--ok)";
@@ -1432,7 +1631,7 @@ function finishExam() {
   document.getElementById("res-correct").textContent = correct;
   document.getElementById("res-wrong").textContent = total - correct;
   document.getElementById("res-time").textContent = `${um}:${String(us).padStart(2, "0")}`;
-  if (isCore) window.scrollTo(0, 0);
+  if (isCore || isMixed) window.scrollTo(0, 0);
 }
 
 function reviewExam(wrongOnly) {
