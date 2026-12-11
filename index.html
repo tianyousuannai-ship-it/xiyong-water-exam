@@ -980,13 +980,13 @@
         <h3>0. 7天紧凑备考节奏（每天约1.5~2小时）</h3>
         <div class="note-highlight">
           <strong>每天固定“三件套”：</strong><br>
-          1. <strong>网页刷题（1小时）</strong>：只刷【安全生产 190题】、【管理基础 160题】、【污水处理与法规 525题】（先开<strong>背题模式</strong>看一遍，再用<strong>练习模式</strong>刷错题）。<br>
+          1. <strong>网页刷题（1小时）</strong>：只刷【安全生产 190题】、【管理基础】、【污水处理与法规 525题】（先开<strong>背题模式</strong>看一遍，再用<strong>练习模式</strong>刷错题）。<br>
           &nbsp;&nbsp;&nbsp;<em>※ 减负提醒：【给水处理】和【环境工程】有余力再看；时政水务用核心速刷分批复习。</em><br>
           2. <strong>行测逻辑（20分钟）</strong>：翻手机/电脑里的《逻辑推理题精选320道》，每天做 15~20 道基础题找手感。<br>
           3. <strong>睡前速记（10分钟）</strong>：看本页下方卡片，<strong>口头默念一遍“污水处理4步流程”</strong>，再扫一眼企业文化和五中全会/党建口诀。
         </div>
         <ul>
-          <li><strong>第1–2天（快速打底）</strong>：刷完【安全生产 190题】+【管理基础 160题】，熟读本页企业文化、五中全会、党建与污水4步流程。</li>
+          <li><strong>第1–2天（快速打底）</strong>：刷完【安全生产 190题】+【管理基础】，熟读本页企业文化、五中全会、党建与污水4步流程。</li>
           <li><strong>第3–5天（3天过完专业）</strong>：每天用背题模式过 150~180 道【污水处理与法规】，有不懂的词随时查。</li>
           <li><strong>第6–7天（复盘冲刺）</strong>：首页点【一键重刷错题】清零错题本 + 做 2~3 套【模拟考试】（目标 75 分以上，稳过 60 分线）+ 考前扫一眼性格测试原则。</li>
           <li><em>※ 若7天后还没开考：每天只需花 30 分钟刷错题 + 练 15 道逻辑题 + 默述 1 遍污水流程即可，轻松保持手感。</em></li>
@@ -1188,6 +1188,8 @@ let session = {
   secondsTotal: 0
 };
 
+const EXTENDED_MANAGEMENT = "扩展/非核心题库";
+const EXTENDED_MONTHLY_NEWS = "非核心月度时政";
 const MODULE_TIERS = [
   {
     title: "第一梯队·必考核心",
@@ -1199,7 +1201,7 @@ const MODULE_TIERS = [
   },
   {
     title: "第三梯队·扩展了解",
-    modules: ["给水处理与供水水质", "环境工程"],
+    modules: ["给水处理与供水水质", "环境工程", EXTENDED_MANAGEMENT, EXTENDED_MONTHLY_NEWS],
     optional: true
   }
 ];
@@ -1207,7 +1209,32 @@ const MODULE_TIERS = [
 const retiredAptitudeIds = new Set([47, 51, 59, 63, 138, 161, 162, 167, 175, 178, 180, 183, 191, 195, 200, 207, 208, 213, 216, 217, 221, 237, 238, 241, 248, 250, 251, 253, 256, 2084, 2090, 2091, 2112, 2121, 2126, 2143, 2149, 2153, 2158, 2162, 2164]);
 const activeQuestions = QUESTION_BANK.filter(q => !retiredAptitudeIds.has(q.id));
 const questionsByModule = new Map(MODULE_TIERS.flatMap(tier => tier.modules).map(name => [name, []]));
-activeQuestions.forEach(q => questionsByModule.get(q.module).push(q));
+const financeTopics = /案例背景|资产负债表|利润表|周转率|净现值|贴现|股票|债券|会计|所得税|筹资|融资|资产负债率|流动比率|资金的时间价值|未来现金流量/;
+const monthlyNewsSource = /^2026年[4-9]月时事政治$/;
+const coreNewsTopics = /十五五|五中全会|四中全会|三中全会|水(?!平|果|晶|印|门)|生态|环保|污染|长江|绿色|碳|美丽中国|国企|国有企业|党建|从严治党|重庆|安全生产|应急/;
+const nonCoreNewsTopics = /亚运|奥运|冬奥|残奥|全运会|金牌|乒乓|女排|男排|足球|世界杯|篮球|网球|羽毛球|田径|马拉松|体育赛事|体育强国|全民健身|中国[-—－]俄罗斯博览会|电影节|票房|演唱会|总统|首相|以色列|乌克兰|欧盟|北约|中东局势|两国元首|元首会晤|外长会晤|外交关系正常化/;
+
+function studyModule(q) {
+  if (q.module === "管理基础") {
+    if (q.source === "管理科学与工程") return EXTENDED_MANAGEMENT;
+    if (q.source === "企业管理知识试题及答案.doc" &&
+        financeTopics.test([q.stem, ...q.options, q.explanation].join("\n"))) {
+      return EXTENDED_MANAGEMENT;
+    }
+  }
+  if (q.module === "时政与重庆水务常识" && monthlyNewsSource.test(q.source)) {
+    const text = [q.stem, q.explanation].join("\n");
+    if (!coreNewsTopics.test(text) || nonCoreNewsTopics.test(text)) return EXTENDED_MONTHLY_NEWS;
+  }
+  return q.module;
+}
+
+const studyModuleById = new Map();
+activeQuestions.forEach(q => {
+  const name = studyModule(q);
+  studyModuleById.set(q.id, name);
+  questionsByModule.get(name).push(q);
+});
 const moduleProgress = new Map();
 
 function initHome() {
@@ -1328,7 +1355,7 @@ function startQuiz(mode) {
   const fUndone = document.getElementById("filter-undone").checked;
   const doShuffle = document.getElementById("shuffle-order").checked;
 
-  let pool = activeQuestions.filter(q => mods.includes(q.module));
+  let pool = activeQuestions.filter(q => mods.includes(studyModuleById.get(q.id)));
   if (fType !== "all") pool = pool.filter(q => q.type === fType);
   if (fUndone && mode !== "exam") pool = pool.filter(q => !state.done[q.id]);
 
@@ -1511,7 +1538,7 @@ function renderQuestion() {
   const q = session.list[session.idx];
   const typeMap = { single: "单选题", multi: "多选题", judge: "判断题" };
   document.getElementById("q-type-badge").textContent = typeMap[q.type];
-  document.getElementById("q-mod-badge").textContent = q.module;
+  document.getElementById("q-mod-badge").textContent = studyModuleById.get(q.id) ?? q.module;
   document.getElementById("q-src-badge").textContent = q.source;
   document.getElementById("q-progress").textContent = `${session.idx + 1} / ${session.list.length}`;
   document.getElementById("q-stem").textContent = q.stem;
