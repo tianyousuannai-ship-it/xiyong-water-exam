@@ -630,7 +630,8 @@
   </div>
   <div class="top-actions">
     <button class="btn btn-sm" id="btn-home" onclick="goHome()">🏠 首页</button>
-    <button class="btn btn-sm btn-primary" onclick="openNotes()">📖 考前速记</button>
+    <button class="btn btn-sm btn-primary" onclick="openNotes('bedtime-review-box')">🌙 睡前听重点</button>
+    <button class="btn btn-sm" onclick="openNotes()">📖 考前速记</button>
     <button class="btn btn-sm" onclick="forceRefresh()">🔄 刷新</button>
     <button class="btn btn-sm" onclick="toggleDark()">🌓 护眼/深色</button>
   </div>
@@ -773,6 +774,110 @@
           <a id="audio-dl" class="btn btn-sm" href="audio/01_culture.mp3" download="01_企业文化秒选口诀.mp3" style="text-decoration:none;">⬇ 下载MP3</a>
         </div>
       </div>
+    </div>
+
+    <div class="audio-box" id="bedtime-review-box" style="scroll-margin-top:100px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <strong style="font-size:15px; color:var(--primary);">🌙 睡前语音必背 · 考前终极速记（6段自动连播）</strong>
+        <span id="tts-status" style="font-size:12px; color:var(--text-muted);">未开始 · 点击下方按钮闭眼听</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" id="btn-tts-play" onclick="ttsPlayAll()">▶ 一键连播全部（6段）</button>
+        <button class="btn btn-sm" onclick="ttsPauseResume()" id="btn-tts-pause">⏸ 暂停/继续</button>
+        <button class="btn btn-sm btn-danger" onclick="ttsStop()">⏹ 停止</button>
+        <label style="font-size:12px; display:inline-flex; align-items:center; gap:4px;">
+          语速:
+          <select id="tts-rate" onchange="ttsUpdateRate()">
+            <option value="0.75">0.75x 助眠慢速</option>
+            <option value="0.88" selected>0.88x 睡前舒适</option>
+            <option value="1">1.0x 正常</option>
+            <option value="1.15">1.15x 稍快</option>
+          </select>
+        </label>
+        <label style="font-size:12px; display:inline-flex; align-items:center; gap:4px;">
+          定时停播:
+          <select id="tts-sleep" onchange="ttsSetSleepTimer()">
+            <option value="0">不定时</option>
+            <option value="10">10分钟后停</option>
+            <option value="20" selected>20分钟后停</option>
+            <option value="30">30分钟后停</option>
+          </select>
+        </label>
+        <label style="font-size:12px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+          <input type="checkbox" id="tts-loop" checked /> 播完循环
+        </label>
+      </div>
+      <div class="audio-tracks" id="tts-tracks">
+        <button class="track-btn" data-tts="0" onclick="ttsPlayFrom(0)">🔊 ① 2026重磅时政与核心数字</button>
+        <button class="track-btn" data-tts="1" onclick="ttsPlayFrom(1)">🔊 ② 治水方针与重庆水务暗号</button>
+        <button class="track-btn" data-tts="2" onclick="ttsPlayFrom(2)">🔊 ③ 劳动法与安全生产法铁数字</button>
+        <button class="track-btn" data-tts="3" onclick="ttsPlayFrom(3)">🔊 ④ 污水处理与自来水工艺流程</button>
+        <button class="track-btn" data-tts="4" onclick="ttsPlayFrom(4)">🔊 ⑤ 生活理化与消防急救常识</button>
+        <button class="track-btn" data-tts="5" onclick="ttsPlayFrom(5)">🔊 ⑥ 行测秒杀与防手滑终极口诀</button>
+      </div>
+      <details open style="margin-top:8px;">
+        <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--primary);">📋 展开/收起完整文字版速记（可边看边听）</summary>
+        <div class="aptitude-notes-grid" style="margin-top:8px;">
+          <section>
+            <h3>① 2026重磅时政与核心数字</h3>
+            <ul>
+              <li><strong>二十届五中全会（2026年10月）</strong>：审议通过持之以恒推进<strong>全面从严治党</strong>决定；决定党的二十一大 <strong>2027年</strong> 召开。</li>
+              <li><strong>2026年12月中央经济工作会议</strong>：2026年是<strong>“十五五”开局之年</strong>，人均GDP突破 <strong>10万元</strong>，新动能贡献率超 <strong>40%</strong>。</li>
+              <li>加快推进“十五五” <strong>109项重大工程</strong>和<strong>“六张网”</strong>建设；把<strong>扩大内需</strong>和<strong>就业优先</strong>摆在突出位置（投资于物和投资于人紧密结合）。</li>
+              <li>深入推进<strong>“人工智能+”</strong>行动、发展<strong>新质生产力</strong>；推进全国统一大市场，破除地方保护和<strong>“内卷式”竞争</strong>。</li>
+            </ul>
+          </section>
+          <section>
+            <h3>② 治水方针与重庆水务暗号</h3>
+            <ul>
+              <li><strong>习近平十六字治水方针</strong>：<strong>节水优先</strong>（首位）、<strong>空间均衡</strong>（布局匹配）、<strong>系统治理</strong>（统筹全局）、<strong>两手发力</strong>（政府+市场）。</li>
+              <li><strong>责任使命</strong>（生态+生活）：<strong>建设生态文明，服务美好生活</strong>。</li>
+              <li><strong>美好追求</strong>（带“美”字）：<strong>匠心治水，至净至美</strong>。</li>
+              <li><strong>企业品格</strong>（如石若水）：<strong>精诚如石，上善若水</strong>。</li>
+              <li><strong>核心价值观</strong>（五方共赢）：<strong>政府放心、市民满意、企业增效、员工乐业、伙伴共赢</strong>。</li>
+              <li><strong>重庆“十五五”污水集中收集率</strong>：<strong>全市 87%</strong>，<strong>中心城区 90%</strong>。</li>
+            </ul>
+          </section>
+          <section>
+            <h3>③ 劳动法与安全生产法铁数字</h3>
+            <ul>
+              <li><strong>试用期 1-2-6（没有3个月！）</strong>：3月~不满1年→<strong>1个月</strong>；1年~不满3年（含1年/2年）→<strong>2个月</strong>；3年以上或无固定期限→<strong>6个月</strong>。</li>
+              <li><strong>试用期工资</strong>：不低于合同约定工资的 <strong>80%</strong>，且不低于当地最低工资。</li>
+              <li><strong>加班工资</strong>：平时工作日 <strong>150%</strong>、周末不补休 <strong>200%</strong>、法定休假日 <strong>300%</strong>。</li>
+              <li><strong>工时</strong>：《劳动法》条文每日≤8h、每周≤<strong>44h</strong>；现行双休每周 <strong>40h</strong>。</li>
+              <li><strong>安全生产法</strong>：方针<strong>安全第一、预防为主、综合治理</strong>；特种作业必须<strong>持证上岗</strong>；遇危及人身安全紧急情况有权<strong>停止作业并撤离</strong>。</li>
+            </ul>
+          </section>
+          <section>
+            <h3>④ 污水处理与自来水工艺流程</h3>
+            <ul>
+              <li><strong>污水四步口诀</strong>：<strong>一拦</strong>（粗/细格栅拦垃圾 + 沉砂池沉沙 + 初沉池）→ <strong>二吃</strong>（最核心！A/A/O生化池/曝气池活性污泥微生物吃有机物、脱氮除磷 + 二沉池泥水分离、污泥回流）→ <strong>三滤</strong>（深度过滤）→ <strong>四杀</strong>（紫外线/次氯酸钠消毒，达标排放或再生水回用）。</li>
+              <li><strong>污泥处理</strong>：浓缩 → 脱水（泥饼）→ 无害化处置。</li>
+              <li><strong>自来水厂四步</strong>：<strong>混凝</strong>（明矾/聚合氯化铝）→ <strong>沉淀</strong> → <strong>过滤</strong>（石英砂/活性炭）→ <strong>消毒</strong>（氯气/臭氧）。</li>
+              <li><strong>水质指标</strong>：<strong>COD / BOD</strong> 越低，水里有机物越少、水越干净。</li>
+            </ul>
+          </section>
+          <section>
+            <h3>⑤ 生活理化与消防急救常识</h3>
+            <ul>
+              <li><strong>净水区分</strong>：<strong>明矾/聚合氯化铝</strong>=絮凝沉淀泥沙；<strong>活性炭</strong>=物理吸附去异味；<strong>氯气</strong>=杀菌消毒。</li>
+              <li><strong>凹凸面镜</strong>：<strong>凸面镜</strong>=扩视野（汽车外后视镜、路口广角镜）；<strong>凹面镜</strong>=聚光（手电反光碗、太阳灶）。</li>
+              <li><strong>厨房酸碱</strong>：<strong>食醋（酸）</strong>除水垢；<strong>小苏打/食用碱（碱）</strong>去油污；白气是水蒸气遇冷<strong>液化</strong>的小水珠。</li>
+              <li><strong>应急急救</strong>：<strong>电气/油锅起火</strong>严禁泼水（电先断电用干粉/二氧化碳，油锅关火盖锅盖）；<strong>燃气泄漏</strong>关阀开窗、室外报警（严禁开关电器与明火）；<strong>轻度烫伤</strong>立刻流动凉水冲 15–20 分钟（莫涂牙膏酱油）。</li>
+            </ul>
+          </section>
+          <section>
+            <h3>⑥ 行测秒杀与防手滑终极口诀</h3>
+            <ul>
+              <li><strong>翻译推理</strong>：标1→2 + 机器人模式（顺1推顺2、否2推否1）；只有才/除非否则不<strong>后推前</strong>；小火车 1→2→3，否3直推否1。</li>
+              <li><strong>图推一笔画</strong>：数红点（连奇数条线的顶点），<strong>连通且 0 个或 2 个红点</strong>可一笔画（圆=0红点可画，田字/双对角线正方形=4红点不可画）。</li>
+              <li><strong>真假与逻辑</strong>：一找矛盾二绕开，盯紧<strong>“只有一真”剩全假、“只有一假”剩全真</strong>；“一半一半”直接代入选项数1对1错。</li>
+              <li><strong>数量必记</strong>：搬砖法区分<strong>“还需”不加前、“一共”必加前</strong>；容斥<strong>站起来(至少会一项)=A+B-都会</strong>，坐着=总数-站起来；鸡兔/倒扣分/年龄直接<strong>代入选项</strong>；直路植树两端栽<strong>+1</strong>、两侧<strong>×2</strong>、圆形<strong>不加1</strong>；不放回摸球第二次<strong>分子分母各减1</strong>。</li>
+              <li><strong>防手滑纪律</strong>：第70题闭眼10秒重启；遇【不正确/不属于】草稿纸写<strong>“找错”</strong>；资料盯<strong>年份与正负号</strong>；点选项盯数字顺序；做完留20分钟复查！</li>
+            </ul>
+          </section>
+        </div>
+      </details>
     </div>
     <details class="note-card aptitude-notes" id="quick-reference">
       <summary>行测速查公式与图形规律</summary>
@@ -1735,6 +1840,129 @@ function playTrack(idx, autoPlay = true) {
 function setAudioRate(val) {
   const audio = document.getElementById("study-audio");
   audio.playbackRate = parseFloat(val || "1");
+}
+
+// ===== 睡前语音必背（Web Speech API 本地离线朗读） =====
+const TTS_SEGMENTS = [
+  {
+    title: "① 2026重磅时政与核心数字",
+    text: "第一段，2026年重磅时政与核心数字。2026年10月召开的党的二十届五中全会，审议通过了持之以恒推进全面从严治党若干重大问题的决定，并决定党的二十一大将于2027年召开。2026年12月中央经济工作会议指出，2026年是十五五规划开局之年，我国人均GDP突破10万元，新动能贡献率超过百分之四十。要加快推进十五五规划109项重大工程和六张网建设。把实施扩大内需战略和就业优先战略摆在突出位置，推动投资于物和投资于人紧密结合。深入推进人工智能加行动，因地制宜发展新质生产力。持续推进全国统一大市场建设，破除地方保护和内卷式竞争。"
+  },
+  {
+    title: "② 治水方针与重庆水务暗号",
+    text: "第二段，习近平治水方针与重庆水务核心暗号。习近平总书记十六字治水方针是：节水优先、空间均衡、系统治理、两手发力。其中排在首位的是节水优先，强调人口经济布局匹配的是空间均衡，统筹山水林田湖草沙的是系统治理，政府和市场协同发力的是两手发力。记住重庆水务集团的四句暗号，绝对不会记混：责任使命找生态和生活，是建设生态文明，服务美好生活。美好追求带美字，是匠心治水，至净至美。企业品格找如石若水，是精诚如石，上善若水。核心价值观是五方共赢：政府放心、市民满意、企业增效、员工乐业、伙伴共赢。重庆十五五末城市生活污水集中收集率目标：全市百分之八十七，中心城区百分之九十。"
+  },
+  {
+    title: "③ 劳动法与安全生产法铁数字",
+    text: "第三段，劳动法与安全生产法高频数字。劳动合同法试用期记住一、二、六，绝对没有三个月！合同期限三个月以上不满一年，试用期最长一个月；一年以上不满三年，包括一年期和两年期，试用期最长两个月；三年以上和无固定期限合同，试用期最长六个月。试用期工资不得低于合同约定工资的百分之八十，且不低于当地最低工资标准。加班工资记住：平时工作日百分之150，周末休息日不补休百分之200，法定休假日百分之300。工时制度：劳动法条文原文是每日不超过8小时、每周不超过44小时，现行双休规定每周40小时。安全生产法十二字方针是：安全第一、预防为主、综合治理。特种作业人员必须持证上岗。从业人员发现直接危及人身安全的紧急情况时，有权停止作业并撤离。"
+  },
+  {
+    title: "④ 污水处理与自来水工艺流程",
+    text: "第四段，污水处理与自来水工艺流程。城市污水处理记住四步口诀：一拦、二吃、三滤、四杀。第一步一级物理处理，用粗细格栅拦掉塑料袋树枝等大垃圾，沉砂池沉掉沙子石子，初沉池沉淀较大悬浮物。第二步二级生化处理，这是最核心的环节，在A A O厌氧、缺氧、好氧生化池或曝气池中，靠活性污泥里的微生物把水里有机物、氮和磷吃掉分解，再进二沉池泥水分离，污泥一部分回流继续干活。第三步三级深度处理与消毒，经深度过滤后，用紫外线或次氯酸钠杀菌消毒，达标排放或作为再生水回用。剩余污泥经浓缩、脱水成泥饼后无害化处置。对比自来水厂四步流程是：混凝、沉淀、过滤、消毒。水质指标COD和BOD数值越低，说明水越干净。"
+  },
+  {
+    title: "⑤ 生活理化与消防急救常识",
+    text: "第五段，生活理化与消防急救常识。净水物质要分清：明矾和聚合氯化铝负责絮凝沉淀泥沙，活性炭负责物理吸附去异味，氯气和二氧化氯负责杀菌消毒。镜子区分：凸面镜向外鼓用来扩大视野，比如汽车外后视镜和路口广角镜；凹面镜往里凹用来聚光，比如手电筒反光碗和太阳灶。厨房酸碱：食醋呈酸性除水垢，小苏打和食用碱呈碱性去油污。冬天嘴里呼出的白气和冰水瓶外壁水珠，都是水蒸气遇冷液化形成的小水珠。应急安全牢记：电气着火和油锅起火严禁泼水，电气先断电用干粉或二氧化碳，油锅立刻关火盖锅盖。燃气泄漏要关总阀、轻开窗、到室外报警，严禁开关任何电器和明火。轻度烫伤立刻用流动凉水冲洗15到20分钟，不要涂牙膏和酱油。"
+  },
+  {
+    title: "⑥ 行测秒杀与防手滑终极口诀",
+    text: "第六段，行测秒杀与防手滑终极口诀。翻译推理标1推2，顺1推顺2，否2推否1，只有才和除非否则不记住后推前，小火车接龙1推2推3，否3直推否1。图形推理先数白窟窿，一笔画数红点，连通且0个或2个红点就能一笔画，记住完整圆和8字形都是0个红点可以一笔画，田字和双对角线正方形有4个红点不能一笔画。真假推理一找矛盾二绕开，一定盯紧题目问的是只有一真还是只有一假，只有一真剩下全假，只有一假剩下全真；每人猜对一半直接代入选项数一对一错。数量关系：搬砖法盯紧最后一句话，问还需要不加前面，问一共需要必加前面；容斥记住站起来至少会一项等于A加B减都会，坐着都不会等于总数减站起来；鸡兔同笼、倒扣分和年龄问题优先从中间选项代入；直线植树两端栽要加一，两侧要乘二，圆形环形不加一，爬楼梯减一楼；不放回摸球第二次分子分母各减一。最后三条考场铁律：做到第70题闭眼深呼吸10秒；遇到不正确或不属于在草稿纸写上找错两个字；资料分析盯紧年份和正负号，做完留出20分钟复查再交卷。祝你明天考试顺顺利利，高分进面，晚安！"
+  }
+];
+
+let ttsIndex = 0;
+let ttsPlaying = false;
+let ttsSleepTimerId = null;
+
+function ttsHighlight(idx) {
+  document.querySelectorAll("#tts-tracks .track-btn").forEach((b, i) => {
+    b.classList.toggle("active", i === idx);
+  });
+}
+
+function ttsSetSleepTimer() {
+  if (ttsSleepTimerId) {
+    clearTimeout(ttsSleepTimerId);
+    ttsSleepTimerId = null;
+  }
+  const mins = parseInt(document.getElementById("tts-sleep").value || "0", 10);
+  if (mins > 0 && ttsPlaying) {
+    ttsSleepTimerId = setTimeout(() => {
+      ttsStop();
+      document.getElementById("tts-status").textContent = `已按 ${mins} 分钟定时自动停播，晚安！`;
+    }, mins * 60 * 1000);
+  }
+}
+
+function ttsSpeakCurrent() {
+  if (!("speechSynthesis" in window)) {
+    alert("当前浏览器不支持本地语音朗读，建议用 Edge 或 Chrome 打开！");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const seg = TTS_SEGMENTS[ttsIndex];
+  const u = new SpeechSynthesisUtterance(seg.text);
+  u.lang = "zh-CN";
+  u.rate = parseFloat(document.getElementById("tts-rate").value || "0.88");
+  u.onstart = () => {
+    ttsPlaying = true;
+    ttsHighlight(ttsIndex);
+    document.getElementById("tts-status").textContent = "正在朗读：" + seg.title;
+  };
+  u.onend = () => {
+    if (!ttsPlaying) return;
+    if (ttsIndex < TTS_SEGMENTS.length - 1) {
+      ttsIndex++;
+      ttsSpeakCurrent();
+    } else if (document.getElementById("tts-loop").checked) {
+      ttsIndex = 0;
+      ttsSpeakCurrent();
+    } else {
+      ttsPlaying = false;
+      document.getElementById("tts-status").textContent = "全部 6 段已朗读完毕！";
+    }
+  };
+  window.speechSynthesis.speak(u);
+}
+
+function ttsPlayAll() {
+  ttsIndex = 0;
+  ttsPlaying = true;
+  ttsSetSleepTimer();
+  ttsSpeakCurrent();
+}
+
+function ttsPlayFrom(idx) {
+  ttsIndex = idx;
+  ttsPlaying = true;
+  ttsSetSleepTimer();
+  ttsSpeakCurrent();
+}
+
+function ttsPauseResume() {
+  if (!("speechSynthesis" in window)) return;
+  if (window.speechSynthesis.paused) {
+    window.speechSynthesis.resume();
+    document.getElementById("tts-status").textContent = "继续朗读：" + TTS_SEGMENTS[ttsIndex].title;
+  } else if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.pause();
+    document.getElementById("tts-status").textContent = "已暂停：" + TTS_SEGMENTS[ttsIndex].title;
+  }
+}
+
+function ttsStop() {
+  ttsPlaying = false;
+  if (ttsSleepTimerId) {
+    clearTimeout(ttsSleepTimerId);
+    ttsSleepTimerId = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  ttsHighlight(-1);
+  document.getElementById("tts-status").textContent = "已停止朗读";
+}
+
+function ttsUpdateRate() {
+  if (ttsPlaying) ttsSpeakCurrent();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
